@@ -101,6 +101,21 @@ def _scale_words(z0, z1, font="semibold"):
     return parts
 
 
+MODE_LABELS = "letters"   # v5.2 (owner, 2026-11-30): one letter per mode, on its tick's ray, while the marks are only grooves in one colour;
+                          # "words" brings back DICT / TALK / OPEN / LOCK for a second-colour print later
+
+
+def _scale_letters(z0, z1, font="semibold", size=2.8):
+    """The arc, the four ticks and one letter per mode, centred on the ray of its tick just beyond the tick's outer end."""
+    parts = [_arc(ARC_R0, ARC_R1, 180.0, 315.0, z0, z1)]
+    for (name, a) in MODES:
+        (x0, y0), (x1, y1) = _polar(TICK_R0, a), _polar(TICK_R1, a)
+        parts.append(_bar(x0, y0, x1, y1, TICK_W, z0, z1))
+        cx, cy = _polar(TICK_R1 + 1.9, a)
+        parts.append(place_bbox(_label(name[0], size, z0, z1, font=font), cx, cy, ("center", "center")))
+    return parts
+
+
 def _scale_dots(z0, z1):
     parts = []
     for i, (name, a) in enumerate(MODES):
@@ -126,7 +141,7 @@ def face_ink(extra=0.0, style=None):
     z0, z1 = D - INK_D, D + extra
     if style == "A":
         parts = [place_bbox(_label("talk.01", 4.2, z0, z1, font="medium"), MARGIN, TOP, ("left", "top"))]
-        parts += _scale_words(z0, z1) + _ptt(z0, z1)
+        parts += (_scale_letters(z0, z1) if MODE_LABELS == "letters" else _scale_words(z0, z1)) + _ptt(z0, z1)
     elif style == "B":
         parts = [place_bbox(_label("talk.01", 3.4, z0, z1, font="medium"), MARGIN, TOP, ("left", "top"))]
         parts += _scale_dots(z0, z1) + _ptt(z0, z1, text=False)
@@ -155,6 +170,8 @@ def back_ink(extra=0.0, style=None):
     style = style or STYLE
     z0, z1 = -extra, INK_D
     lines = [("talk.01", 4.2, "medium"), ("USB-C MICROPHONE", 2.0, "semibold"), ("S2 · 48 × 88 × 17", 2.0, "semibold")]
+    if style == "A" and MODE_LABELS == "letters":
+        lines[2] = ("D DICT  T TALK  O OPEN  L LOCK", 2.0, "semibold")      # the legend of the letters on the face
     if style == "B":
         lines[2] = ("1 DICT  2 TALK  3 OPEN  4 LOCK", 2.0, "semibold")       # the legend of the numbered scale (one line: the screws at y 59 are below)
     if style == "C":
