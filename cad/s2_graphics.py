@@ -23,7 +23,7 @@ MARGIN = 4.0
 TOP = H - MARGIN                      # 84
 WHEEL_C = (WHEEL_CX, H - 13.0)        # (32.9, 75)
 AXIS_Y = WHEEL_C[1]
-LAMP = (MARGIN + 0.95, AXIS_Y)        # the lamp: a 1.75 mm clear filament as a light pipe, its left edge on the margin
+LAMP = (17.2, 67.4)                   # v5: the lamp is the board's own RGB LED (GPIO 48), seen through a 1.75 mm clear filament light pipe
 LAMP_HOLE = 1.9
 # the dial's scale: four positions 45 deg apart, from DICT on the left (180) round the bottom to LOCK (315); the wheel carries the pointer
 MODES = (("DICT", 180.0), ("TALK", 225.0), ("OPEN", 270.0), ("LOCK", 315.0))
@@ -77,25 +77,27 @@ def _union(parts):
 
 
 def _scale_words(z0, z1, font="semibold"):
+    """The arc, four ticks and the words. v5 (owner: LOCK looked crooked): TALK and LOCK sit centred under their ticks, mirrored about
+    OPEN's axis, LOCK's right edge on the margin; their tops clear the arc by 0.5 mm."""
     parts = [_arc(ARC_R0, ARC_R1, 180.0, 315.0, z0, z1)]
+    labels = {}
     for (name, a) in MODES:
         (x0, y0), (x1, y1) = _polar(TICK_R0, a), _polar(TICK_R1, a)
         parts.append(_bar(x0, y0, x1, y1, TICK_W, z0, z1))
-        lab = _label(name, LABEL_SIZE, z0, z1, font=font)
-        xo, yo = _polar(TICK_R1 + 1.0, a)
-        if a == 180.0:
-            lab = place_bbox(lab, xo, AXIS_Y, ("right", "center"))
-        elif a == 225.0:
-            lab = place_bbox(lab, xo + 0.3, yo + 0.3, ("right", "top"))
-        elif a == 270.0:
-            lab = place_bbox(lab, WHEEL_C[0], yo, ("center", "top"))
-        else:
-            # LOCK: there is no room beyond its tick (the right margin), so it sits under the tick, right edge on the margin, its top kept
-            # 0.6 mm clear of the arc where the arc passes over it (v4 overlapped the arc there)
-            xl = W - MARGIN - lab.val().BoundingBox().xlen
-            arc_low = WHEEL_C[1] - math.sqrt(max(ARC_R1 ** 2 - (xl - WHEEL_C[0]) ** 2, 0.0))
-            lab = place_bbox(lab, W - MARGIN, min(y1 - 1.5, arc_low - 0.6), ("right", "top"))
-        parts.append(lab)
+        labels[name] = (_label(name, LABEL_SIZE, z0, z1, font=font), a, x1, y1)
+    lab, a, x1, y1 = labels["DICT"]
+    parts.append(place_bbox(lab, x1 - 1.0, AXIS_Y, ("right", "center")))
+    lab, a, x1, y1 = labels["OPEN"]
+    parts.append(place_bbox(lab, WHEEL_C[0], y1 - 1.3, ("center", "top")))
+    lock, a, x1, y1 = labels["LOCK"]
+    w = lock.val().BoundingBox().xlen
+    cx = min(x1, W - MARGIN - w / 2)
+    x_in = cx - w / 2
+    arc_low = WHEEL_C[1] - math.sqrt(max(ARC_R1 ** 2 - (x_in - WHEEL_C[0]) ** 2, 0.0))
+    top = min(y1 - 1.3, arc_low - 0.5)
+    parts.append(place_bbox(lock, cx, top, ("center", "top")))
+    talk = labels["TALK"][0]
+    parts.append(place_bbox(talk, 2 * WHEEL_C[0] - cx, top, ("center", "top")))
     return parts
 
 

@@ -41,6 +41,7 @@ SWEEP_END = 28.6
 LETTERING = (("talk.01", 3.4), ("USB-C MIC", 2.0))
 MIC_RING = (11.0, 8.0, 9.8)              # outer, inner diameter, top (z). The board's front lies on the flange (z 13); a 1.6 mm pcb puts its back at 11.4,
                                          # so 2 mm foam on the ring is pressed about 0.4 mm (a thinner pcb: add a layer of 1 mm foam). Not measured.
+BOARD_PAD = (7.0, 66.0, 15.0, 76.0)       # under the board's middle (x0, y0, x1, y1): a 2 mm foam on it is pressed 0.4 mm
 SLIDE_ON = 1.0                         # assembly: the plate is laid on 1 mm low, then pushed up so the top hooks enter their slots
 
 
@@ -116,12 +117,12 @@ def back(sweep_end=SWEEP_END):
     mx, my = F.HUB_C
     s = s.union(cyl(mx, my, MIC_RING[0] / 2, S.PAD_Z1 - 0.01, MIC_RING[2]).cut(cyl(mx, my, MIC_RING[1] / 2, S.PAD_Z1 - 1, MIC_RING[2] + 1)))
     s = s.cut(box(mx - 2.0, my, S.PAD_Z1 + 0.5, mx + 2.0, my + MIC_RING[0], MIC_RING[2] + 1))
-    # the debug hatch: the opening, the latch's groove in its bottom wall, a nail scoop under it
-    hx0, hy0, hx1, hy1 = HATCH
-    s = s.cut(rrect(hx0, hy0, hx1, hy1, HATCH_R, -0.1, T + 0.1))
-    g = LATCH_GROOVE
-    s = s.cut(box(g[0], hy0 - g[4], g[2], g[1], hy0 + 0.1, g[3]))
-    s = s.cut(cq.Workplane("XY").workplane(offset=-0.1).center(8.5, hy0).slot2D(5.0, 3.0, 0).extrude(0.9))
+    # v5: no debug hatch (BOOT and RESET are reached from the front). Two posts press the wheel's switch carrier (and through it the dial
+    # plate) onto the tube's seat; a pad under the board carries a 2 mm foam that presses the board forward onto its ribs
+    for a in D.PEG_ANGLES:
+        px, py = D.polar(D.PEG_R, a)
+        s = s.union(cyl(px, py, 1.6, T - 0.01, D.CARRIER_Z0 - 0.05))
+    s = s.union(box(BOARD_PAD[0], BOARD_PAD[1], T - 0.01, BOARD_PAD[2], BOARD_PAD[3], U.BD_Z_PCB[0] - 2.0 + 0.4))
     # the lettering
     s = s.cut(G.back_ink(extra=0.1))     # v4: the graphics layer (s2_graphics.py)
     return s

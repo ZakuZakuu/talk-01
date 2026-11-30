@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: CERN-OHL-P-2.0
-"""The S2 DEBUG HATCH LID (2026-11-28): a flush lid in the back plate over the Super Mini.
+"""RETIRED in v5 (2026-11-30): BOOT and RESET are reached from the front (the control-zone plate comes off); kept for reference.
+
+The S2 DEBUG HATCH LID (2026-11-28): a flush lid in the back plate over the Super Mini.
 
 Open it to press BOOT and RESET (with a pen tip: the buttons sit about 5 mm in), to see the board's LED, and to reach the board's pads.
 The lid's INNER face carries the pin map, engraved (it can be reprinted if the wiring changes; the GPIO numbers are a plan, not yet wired).

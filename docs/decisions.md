@@ -97,6 +97,10 @@ The owner left the order of work to Claude and allowed the firmware to be prepar
 - The overlapping **LOCK** label is fixed (it clears the arc).
 - **All the parts have arrived** (the Super Mini, the microphone boards, the switches). The owner asked for the first printable version: [`print-test-guide/s2-v1-print-guide.md`](print-test-guide/s2-v1-print-guide.md).
 
+## Two front plates (owner, 2026-11-30)
+- The owner chose **structure 1: two removable plates** (the control-zone plate and the cap), keeping the two-tone look; asked that printing stays support-free; LOCK still looked crooked (fixed: TALK and LOCK centred under their ticks, mirrored about OPEN).
+- Consequences (Claude's design, the owner may veto): the board turned component side to the FRONT; the lamp is the board's RGB LED (GPIO 48) under a clear-filament light pipe; the back's debug hatch is gone (BOOT and RESET through holes under the upper plate; the pin map on the plate's back); the board is held without screws (top opening, stop wall, ribs, foam from the back plate); the dial plate is held by two posts on the back plate (no M2 x 6 screws).
+
 ## Proposed by Claude, **not** decided
 
 - Modes on the wheel: **DICT, TALK, OPEN, LOCK**, with the wheel's click as a latch.
