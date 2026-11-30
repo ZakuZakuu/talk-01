@@ -62,7 +62,7 @@ def _label(txt, size, z0, z1, font="semibold"):
 #   C "signal":     graphic and dark: the wordmark runs up the left margin in a column with the lamp and the key's mark, mono labels,
 #                   a ridged cap; a dark body with light marks and a light wheel.
 STYLES = {
-    "A": dict(name="instrument", grille="slots"),
+    "A": dict(name="instrument", grille="round"),     # owner chose A, 2026-11-30, with the round field in the ridges
     "B": dict(name="radio", grille="holes"),
     "C": dict(name="signal", grille="slots"),
 }
@@ -90,7 +90,11 @@ def _scale_words(z0, z1, font="semibold"):
         elif a == 270.0:
             lab = place_bbox(lab, WHEEL_C[0], yo, ("center", "top"))
         else:
-            lab = place_bbox(lab, W - MARGIN, y1 - 1.5, ("right", "top"))      # under its tick, right edge on the margin
+            # LOCK: there is no room beyond its tick (the right margin), so it sits under the tick, right edge on the margin, its top kept
+            # 0.6 mm clear of the arc where the arc passes over it (v4 overlapped the arc there)
+            xl = W - MARGIN - lab.val().BoundingBox().xlen
+            arc_low = WHEEL_C[1] - math.sqrt(max(ARC_R1 ** 2 - (xl - WHEEL_C[0]) ** 2, 0.0))
+            lab = place_bbox(lab, W - MARGIN, min(y1 - 1.5, arc_low - 0.6), ("right", "top"))
         parts.append(lab)
     return parts
 

@@ -87,6 +87,14 @@ def cap(offset=0.0, groove=True, grille=None):
         disc = cyl(HOLE_C[0], HOLE_C[1], r_open, Z_R - 0.1, Z_R + LID_BASE + 0.1)  # through-slots, only over the round hole
         for (g0, g1) in gaps:
             c = c.cut(box(-1, g0, Z_R - 0.2, W + 1, g1, Z_R + LID_BASE + 0.2).intersect(disc))
+    elif grille == "round":                 # (v4.1, owner's choice) the ridges stay and the openings fill a CIRCLE: each gap is cut along its
+                                            # chord of the circle, with round ends, so the field reads as one clean disc
+        for (g0, g1) in gaps:
+            yc = (g0 + g1) / 2
+            dy = abs(yc - HOLE_C[1])
+            if dy < r_open - 1.0:
+                half = math.sqrt(r_open ** 2 - dy ** 2)
+                c = c.cut(cq.Workplane("XY").workplane(offset=Z_R - 0.2).center(HOLE_C[0], yc).slot2D(2 * half, g1 - g0, 0).extrude(LID_BASE + 0.4))
     elif grille == "slots":                 # a block of equal slots with round ends: every one lies wholly over the round hole
         for (g0, g1) in gaps:
             yc = (g0 + g1) / 2

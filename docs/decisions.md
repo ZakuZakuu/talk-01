@@ -91,6 +91,12 @@ The owner left the order of work to Claude and allowed the firmware to be prepar
 - **No AMS yet** (may buy one later); the **grille may change completely**; a **front lamp** is wanted (a light pipe is fine); the **buzzer** stays for later; a small **top knob** was floated as optional ("if it is trouble, skip it").
 - The owner asked for **two or three versions** to choose from: A, B, C in [`mechanical-plan-S2.md`](mechanical-plan-S2.md) §14. **Not yet chosen.**
 
+## Look chosen, and the first full print (owner, 2026-11-30)
+- **Version A ("instrument") is chosen**, for consistency (the owner liked C's label lettering a little better, but chose A as a whole). Palette A (warm).
+- **The grille:** the owner prefers the earlier look: **horizontal ridges with a round field of openings inside**; v4's square block of slots is "too plain". Now: each gap cut along its chord of the circle, with round ends.
+- The overlapping **LOCK** label is fixed (it clears the arc).
+- **All the parts have arrived** (the Super Mini, the microphone boards, the switches). The owner asked for the first printable version: [`print-test-guide/s2-v1-print-guide.md`](print-test-guide/s2-v1-print-guide.md).
+
 ## Proposed by Claude, **not** decided
 
 - Modes on the wheel: **DICT, TALK, OPEN, LOCK**, with the wheel's click as a latch.

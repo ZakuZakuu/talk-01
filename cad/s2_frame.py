@@ -114,8 +114,9 @@ def to_print(solid, zmax=Z_R):
 
 def build():
     os.makedirs(OUT, exist_ok=True)
-    fr = frame(with_extension=True)
-    export_stl(to_print(fr), os.path.join(OUT, "s2_frame_PRINT_front_down.stl"), 0.02, 0.1)
+    fr = frame(with_extension=True)                    # the round-3 test piece (with a plate beyond the seam for the stop bar)
+    export_stl(to_print(fr), os.path.join(OUT, "s2_frame_test_piece_PRINT_front_down.stl"), 0.02, 0.1)
+    export_stl(to_print(frame(with_extension=False)), os.path.join(OUT, "s2_frame_PRINT_front_down.stl"), 0.02, 0.1)   # the real body's frame
     export_stl(stop_bar(), os.path.join(OUT, "s2_stop_bar.stl"), 0.02, 0.1)
     cap = C.cap(0.0, groove=False)
     export_stl(fr.union(cap).union(stop_bar().translate((0, Y_TOP, Z_R))), os.path.join(OUT, "s2_frame_assembled_view.stl"), 0.03, 0.15)

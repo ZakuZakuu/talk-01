@@ -210,6 +210,9 @@ The owner compared v3 with Teenage Engineering's product photos and agreed with 
 
 All checks pass after the change ([`../cad/check_s2_upper.py`](../cad/check_s2_upper.py), [`../cad/check_s2_back.py`](../cad/check_s2_back.py)). Nothing printed.
 
+## 15 · First printable version (v4.1, 2026-11-30)
+Owner: version A, with the round field of openings in the ridged cap (`grille = "round"`), LOCK clear of the arc. Added for the build: a **hold-down ring** for the microphone board on the back plate (Ø12/9, top at z 9.8, under 2 mm foam; the board's thickness is not measured), a **fit card** ([`../cad/s2_fit_card.py`](../cad/s2_fit_card.py)) to try the pins, the microphone seat, the lamp hole and a switch cup first, and the real frame (no test extension) as `s2_frame_PRINT_front_down.stl`. Print and assembly guide: [`print-test-guide/s2-v1-print-guide.md`](print-test-guide/s2-v1-print-guide.md).
+
 ## 12 · Next
 1. ~~The owner prints `s2_cap_shell.stl`~~ done in round 3. Old text: the owner prints **`s2_cap_shell.stl`** (front up, supports from the bed under the detent tongue) and **`s2_cap_PRINT_face_down.stl`** ([`../cad/out/`](../cad/out/)) and tries the cap: does it go on, slide, click, hold, come off?
 2. ~~The owner decides the wheel~~: **P chosen**.

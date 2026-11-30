@@ -38,6 +38,8 @@ LATCH_GROOVE = (13.0, 15.5, 0.4, 1.6, 0.6)       # in the opening's bottom wall:
 # the stop angle: the hinge pocket is swept to this angle; with the 0.3 mm gap the flap stops a little later (checked in check_s2_back.py)
 SWEEP_END = 28.6
 LETTERING = (("talk.01", 3.4), ("USB-C MIC", 2.0))
+MIC_RING = (12.0, 9.0, 9.8)              # outer, inner diameter, top (z). The board's front lies on the flange (z 13); a 1.6 mm pcb puts its back at 11.4,
+                                         # so 2 mm foam on the ring is pressed about 0.4 mm (a thinner pcb: add a layer of 1 mm foam). Not measured.
 SLIDE_ON = 1.0                         # assembly: the plate is laid on 1 mm low, then pushed up so the top hooks enter their slots
 
 
@@ -105,6 +107,11 @@ def back(sweep_end=SWEEP_END):
     s = s.cut(pocket).cut(S.swept_cut(sweep_end))
     s = s.cut(cq.Workplane("YZ").workplane(offset=S.PAD[0] - 0.1).center(S.Y_P, S.Z_P).circle(S.HOLE_PLATE / 2).extrude(S.X1 + S.GAP + 0.6 - S.PAD[0] + 0.1))
     s = s.cut(cq.Workplane("XY").workplane(offset=-0.1).center((S.X0 + S.X1) / 2, 0.0).slot2D(12.0, 2 * (S.Y_FOOT + S.GAP), 0).extrude(S.POCKET_DEPTH + 0.1))
+    # the microphone's hold-down: a ring standing on the pad, under the round board in its seat; a 2 mm foam ring (or two squares) on top
+    # presses the board against the hub's flange. The wires leave through the ring's middle and a notch toward the top.
+    mx, my = F.HUB_C
+    s = s.union(cyl(mx, my, MIC_RING[0] / 2, S.PAD_Z1 - 0.01, MIC_RING[2]).cut(cyl(mx, my, MIC_RING[1] / 2, S.PAD_Z1 - 1, MIC_RING[2] + 1)))
+    s = s.cut(box(mx - 2.0, my, S.PAD_Z1 + 0.5, mx + 2.0, my + MIC_RING[0], MIC_RING[2] + 1))
     # the debug hatch: the opening, the latch's groove in its bottom wall, a nail scoop under it
     hx0, hy0, hx1, hy1 = HATCH
     s = s.cut(rrect(hx0, hy0, hx1, hy1, HATCH_R, -0.1, T + 0.1))
