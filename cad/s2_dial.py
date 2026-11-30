@@ -75,7 +75,7 @@ def wheel():
     for i in range(GROOVES):
         a = 2 * math.pi * i / GROOVES
         w = w.cut(cyl(CX + (WHEEL_R + 0.05) * math.cos(a), CY + (WHEEL_R + 0.05) * math.sin(a), GROOVE_R, WHEEL_Z0 - 1, WHEEL_Z1 + 1))
-    w = w.cut(G.wheel_ink(WHEEL_Z1, extra=0.1))     # the pointer (v4: the modes are on the body's scale, the wheel points)
+    w = w.cut(G.wheel_pointer_cut(WHEEL_Z1))     # v5.1: a V-groove pointer, visible in one colour     # the pointer (v4: the modes are on the body's scale, the wheel points)
     return w.union(d_stub(CAM_Z0 + 0.2, WHEEL_Z0 + 0.05))
 
 

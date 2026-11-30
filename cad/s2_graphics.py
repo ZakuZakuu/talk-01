@@ -177,3 +177,15 @@ def cap_ink(extra=0.0, style=None):
     from s2_cap import HOLE_C, HOLE_FIELD_R
     z0, z1 = D - INK_D, D + extra
     return cyl(HOLE_C[0], HOLE_C[1], HOLE_FIELD_R + 1.6, z0, z1).cut(cyl(HOLE_C[0], HOLE_C[1], HOLE_FIELD_R + 1.15, z0 - 1, z1 + 1))
+
+
+POINTER_V = (2.0, 1.0)                # v5.1 (owner, 2026-11-30: printing in one colour): the pointer as a V-groove, 2.0 wide, 1.0 deep
+
+
+def wheel_pointer_cut(z_face, angle=180.0):
+    """The wheel's pointer as a V-groove (45 degree sides): it reads as a shadow line without a second colour, and its sides print
+    without support with the wheel's face on the bed."""
+    r0, r1, _ = POINTER
+    w, d = POINTER_V
+    prof = cq.Workplane("YZ").workplane(offset=r0).polyline([(-w / 2, z_face + 0.05), (w / 2, z_face + 0.05), (0.0, z_face - d)]).close().extrude(r1 - r0)
+    return prof.rotate((0, 0, 0), (0, 0, 1), angle).translate((WHEEL_C[0], WHEEL_C[1], 0))
