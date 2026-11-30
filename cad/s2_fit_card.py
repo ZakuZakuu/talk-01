@@ -3,7 +3,7 @@
 
   * three horizontal holes for a 1.75 mm filament pin, Ø1.9, 2.0, 2.1 (1, 2, 3 dots): the stand's and the key's pins
     (the body uses 2.0 for a snug fit and 2.1 for the stand's light friction);
-  * the microphone seat: a Ø14.2 pocket 2 mm deep (the frame's seat): does the round board drop in without play?
+  * the microphone seat: a Ø13.6 pocket 2 mm deep (the frame's seat): does the round board drop in without play?
   * the lamp's hole, Ø1.9, through: does the clear filament slide in?
   * a tact-switch cup as on the key's brackets: 6.3 wide between its walls (a 6 x 6 switch plus 0.15 a side).
 Printed flat, as exported.
@@ -27,7 +27,7 @@ def card():
         for k in range(i + 1):
             s = s.cut(cyl(x - 1.0 + k * 1.0, 22.3, 0.35, 1.6, 2.1))
     # the microphone seat
-    s = s.union(cyl(30, 12, 9.0, 2.0 - 0.01, 4.0)).cut(cyl(30, 12, 7.1, 2.0, 4.1)).cut(cyl(30, 12, 4.0, -0.1, 2.1))
+    s = s.union(cyl(30, 12, 9.0, 2.0 - 0.01, 4.0)).cut(cyl(30, 12, 6.8, 2.0, 4.1)).cut(cyl(30, 12, 4.0, -0.1, 2.1))
     # the lamp hole
     s = s.cut(cyl(44, 19, 0.95, -0.1, 2.1))
     # the switch cup: two walls 6.3 apart, 4 mm tall

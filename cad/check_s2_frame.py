@@ -33,8 +33,8 @@ for off in (-6.0, -4.5, -3.0, -1.5, 0.0):
 print("  (expected: 0 at offset 0, the rest only the 4 nubs against the 4 necks, about 4 x 0.4 mm of interference)")
 
 # a dummy microphone board in its seat
-mic = F.cyl(F.HUB_C[0], F.HUB_C[1], 13.8 / 2, 9.5, 12.0)
-print("== dummy microphone board (13.8 x 2.5 mm) in the seat tube (inner 14.2):", round(vol(fr.intersect(mic)), 3), "mm3")
+mic = F.cyl(F.HUB_C[0], F.HUB_C[1], 13.2 / 2, 9.5, 12.0)
+print("== dummy microphone board (13.2 x 2.5 mm) in the seat tube (inner 13.6):", round(vol(fr.intersect(mic)), 3), "mm3")
 
 # overhangs, in the PRINT orientation (front face down, z up from the bed)
 m = trimesh.load(os.path.join(OUT, "s2_frame_PRINT_front_down.stl"))

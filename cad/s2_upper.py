@@ -31,14 +31,14 @@ BORE_R = WHEEL_R + POCKET_GAP           # 11.1: the wheel's hole (0.6 mm gap)
 SEAT_Z0, SEAT_Z1, SEAT_R0, SEAT_R1 = 10.6, 11.2, 11.7, BORE_R     # the dial module's 45 degree seat (a cone), wheel side up
 TUBE_R = 12.7
 # the board pocket (an ESP32-S3 Super Mini: 23.5 x 18 mm from a web listing; thickness and the buttons' places are NOT published: tentative)
-BD_X0, BD_X1, BD_Y1 = 2.0, 20.0, 85.4   # board outline: x, and the top edge (1 mm under the top wall)
-BD_LEN = 23.5                            # espboards.dev lists 23.5 x 18 mm (another listing says 22.52): the longer one is used
+BD_X0, BD_X1, BD_Y1 = 1.8, 20.0, 85.4   # board outline (owner measured 18.2 wide, 2026-11-30): 0.2 mm from the left wall and from the wheel tube; top edge 1 mm under the top wall (its square corner needs the cavity corner relief)
+BD_LEN = 23.2                            # measured by the owner (without the USB-C, which sticks out 1.5 beyond the edge)
 BD_Y0 = BD_Y1 - BD_LEN
-BD_PCB_T, BD_COMP_H = 1.2, 3.3          # pcb 1.0 to 1.2 plus the USB-C about 3.2 to 3.3: about 4.5 mm in all (owner's estimate, matches a C3 Super Mini listing)
-BD_Z_PCB = (10.1, 11.3)                 # the pcb's back and front face: the components face the BACK, so the plug's axis (1.6 above the pcb) sits at z 8.5, mid depth,
+BD_PCB_T, BD_COMP_H = 0.9, 3.2          # measured: pcb 0.9, 4.1 in all with the USB-C (3.0 high, 8.8 wide)
+BD_Z_PCB = (10.4, 11.3)                 # the pcb's back and front face: the components face the BACK, so the plug's axis (1.6 above the pcb) sits at z 8.5, mid depth,
                                         # and BOOT / RESET can be pressed through the back plate
 USB_X = (BD_X0 + BD_X1) / 2             # the connector's centre
-USB_ZC = 8.5                            # its centre in depth
+USB_ZC = 8.9                            # its centre in depth (1.5 behind the pcb's back face)
 BOSSES_UP = ((16.0, 59.0), (W - 16.0, 59.0))                     # back-plate screws (M2 self-tapping into the pilots); symmetric with the lower ones (2026-11-28)
 EAR_BOSSES = ((WHEEL_CX - 8.0, 60.5), (WHEEL_CX + 8.0, 60.5))     # the dial module's two screws, drawing it onto its seat (M2 x 5)
 EAR_BOSS_Z = 11.5                       # the boss ends 0.3 mm IN FRONT of the plate's front face (11.2): the seat, not the screws, sets the position
@@ -89,7 +89,7 @@ def upper(with_pilots=True):
     shell = outer_solid()
     cavity = inset_prism(Z_BACK - 0.1, Z_FW, WALL).intersect(box(-1, Y0 + END_T, Z_BACK - 1, W + 1, H + 1, Z_FW + 1))
     # the cavity's top-left corner is rounded (inner radius 3.4): the board's square corner needs a little relief, leaving a 1 mm skin
-    cavity = cavity.union(cyl(R_CORNER, H - R_CORNER, R_CORNER - 1.0, Z_BACK - 0.1, Z_FW).intersect(box(0, H - R_CORNER, 0, R_CORNER, H, 20)))
+    cavity = cavity.union(cyl(R_CORNER, H - R_CORNER, R_CORNER - 0.8, Z_BACK - 0.1, Z_FW).intersect(box(0, H - R_CORNER, 0, R_CORNER, H, 20)))
     s = shell.cut(cavity)
     keep = prism(Z_BACK, Z_FRONT)
     # the wheel's tube, with its seat and the wheel's hole

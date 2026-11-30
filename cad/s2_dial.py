@@ -32,6 +32,7 @@ CX, CY = U.WHEEL_CX, U.WHEEL_CY
 WHEEL_Z0, WHEEL_Z1 = 11.6, 19.0
 STUB_D, STUB_FLAT = 3.0, 0.4                          # the stub's diameter and the D flat's depth
 WHEEL_FILLET = 1.0                                    # the face edge (a fillet on the bed face prints fine: each layer steps out 0.3 mm or less)
+EAR_EXTRA = 1.0                                       # the owner has M2 x 6 and x 8 screws, not x 5
 GROOVES, GROOVE_R = 40, 0.45                          # v4: a finer knurl (was 24 x 0.8)
 # v4 (2026-11-28): the mode letters moved from the wheel to a fixed scale on the body (s2_graphics.py); the wheel carries a pointer
 PLATE_Z0, PLATE_Z1, PLATE_HOLE = 10.0, 11.2, 3.5
@@ -45,7 +46,7 @@ SWITCH_R = 6.0
 SWITCH_ANGLES = {"A": 125.0, "B": 270.0}
 RIDGE_RAMP = 7.0                                           # the stair ramps at the ridges' ends, in degrees
 RIDGES = {"A": (-35.0, 60.0), "B": (155.0, 250.0)}         # cam-frame ranges INCLUDING the ramps; the plateaus are 7 degrees inside
-BTN_H, HOUSING_H = 0.8, 3.5
+BTN_H, HOUSING_H = 0.8, 1.6        # the owner's switches are 6 x 6 x 2.4 (measured 2026-11-30): the 0.8 button is a typical value
 PRESS = 0.6                                                # a plateau presses the button 0.6 mm: sure to actuate (about 0.25); the foam takes the rest
 BTN_REST_TOP = CAM_Z0 + PRESS                              # 8.7
 CARRIER_T = 0.8
@@ -101,7 +102,7 @@ def plate():
     for (bx, by) in U.EAR_BOSSES:
         ang = math.degrees(math.atan2(by - CY, bx - CX))
         arm = box(0, -2.0, z0, math.hypot(bx - CX, by - CY), 2.0, z1).rotate((0, 0, 0), (0, 0, 1), ang).translate((CX, CY, 0))
-        body = body.union(arm).union(cyl(bx, by, 3.0, z0, z1))
+        body = body.union(arm).union(cyl(bx, by, 3.0, z0 - EAR_EXTRA, z1))     # the ears are 1 mm thicker toward the back: an M2 x 6 then stops 0.2 short of the face
     keep = cq.Workplane("XY").polyline([(-50, -50), (CHAMFER_LINE + 50, -50), (-50, CHAMFER_LINE + 50)]).close().extrude(50).translate((0, 0, -20))
     body = body.intersect(keep).intersect(box(0, 0, z0 - 1, W - 2.4, H - 2.4, z1 + 1))     # cut short of the chamfer wall, the top and the right wall
     for a in PEG_ANGLES:               # shoulder boss (stops the carrier at its top face) and a peg through the carrier's hole, hanging from the plate's back face
@@ -115,7 +116,7 @@ def plate():
     depth = 0.9
     for (bx, by) in U.EAR_BOSSES:       # the screw: Ø2.4 through, 90 degree countersink on the back face (z = z0)
         body = body.cut(cyl(bx, by, 1.2, z0 - 1, z1 + 1))
-        cs = cq.Solid.makeCone(2.1, 1.2, depth, cq.Vector(bx, by, z0), cq.Vector(0, 0, 1))
+        cs = cq.Solid.makeCone(2.1, 1.2, depth, cq.Vector(bx, by, z0 - EAR_EXTRA), cq.Vector(0, 0, 1))
         body = body.cut(cq.Workplane("XY").add(cs))
     return body
 

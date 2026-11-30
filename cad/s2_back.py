@@ -23,6 +23,7 @@ import s2_upper as U
 import s2_stand as S
 import s2_key as K
 import s2_graphics as G
+import s2_dial as D
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
 T = F.BACK_Z                           # 1.8
@@ -38,7 +39,7 @@ LATCH_GROOVE = (13.0, 15.5, 0.4, 1.6, 0.6)       # in the opening's bottom wall:
 # the stop angle: the hinge pocket is swept to this angle; with the 0.3 mm gap the flap stops a little later (checked in check_s2_back.py)
 SWEEP_END = 28.6
 LETTERING = (("talk.01", 3.4), ("USB-C MIC", 2.0))
-MIC_RING = (12.0, 9.0, 9.8)              # outer, inner diameter, top (z). The board's front lies on the flange (z 13); a 1.6 mm pcb puts its back at 11.4,
+MIC_RING = (11.0, 8.0, 9.8)              # outer, inner diameter, top (z). The board's front lies on the flange (z 13); a 1.6 mm pcb puts its back at 11.4,
                                          # so 2 mm foam on the ring is pressed about 0.4 mm (a thinner pcb: add a layer of 1 mm foam). Not measured.
 SLIDE_ON = 1.0                         # assembly: the plate is laid on 1 mm low, then pushed up so the top hooks enter their slots
 
@@ -107,6 +108,9 @@ def back(sweep_end=SWEEP_END):
     s = s.cut(pocket).cut(S.swept_cut(sweep_end))
     s = s.cut(cq.Workplane("YZ").workplane(offset=S.PAD[0] - 0.1).center(S.Y_P, S.Z_P).circle(S.HOLE_PLATE / 2).extrude(S.X1 + S.GAP + 0.6 - S.PAD[0] + 0.1))
     s = s.cut(cq.Workplane("XY").workplane(offset=-0.1).center((S.X0 + S.X1) / 2, 0.0).slot2D(12.0, 2 * (S.Y_FOOT + S.GAP), 0).extrude(S.POCKET_DEPTH + 0.1))
+    # spacers under the wheel's two switches: with the owner's 2.4 mm switches the 2 mm foam would not reach the plate (2026-11-30)
+    for (sx, sy) in D.switch_centres().values():
+        s = s.union(box(sx - 3.0, sy - 3.0, T - 0.01, sx + 3.0, sy + 3.0, D.CARRIER_Z0 - D.HOUSING_H - D.FOAM_T + 0.2))
     # the microphone's hold-down: a ring standing on the pad, under the round board in its seat; a 2 mm foam ring (or two squares) on top
     # presses the board against the hub's flange. The wires leave through the ring's middle and a notch toward the top.
     mx, my = F.HUB_C

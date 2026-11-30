@@ -30,7 +30,7 @@ BOSSES = ((4.6, 4.6), (W - 4.6, 4.6), (WALL + 2.3, 22.0), (W - WALL - 2.3, 22.0)
 TABS_X = (15.0, W - 15.0)          # the alignment tabs (moved from x 10: the key's switch bracket passes the end wall at x < 12.5)
 END_NOTCH = (1.5, 12.5, 12.95)     # the end wall is notched at x 1.5 to 12.5, from the back up to the floor (z 13), for the key, its lip and its upper switch
 HUB_C = C.HOLE_C
-HUB_OD, SEAT_ID, SEAT_BOT = 17.0, 14.2, 9.0       # the microphone seat: the round board (13 to 13.8) is to be measured
+HUB_OD, SEAT_ID, SEAT_BOT = 17.0, 13.6, 9.0       # the microphone seat: the owner's board is Ø13 ± 0.2, pcb 1.6, 2.5 with the microphone (2026-11-30)
 SOUND_D, SOUND_DX = 5.5, -2.8                      # the opening in the hub's flange in front of the board's sound hole: that hole is about 3 mm off the board's centre (-x in the photo's orientation)
 SPOKES = (90.0, 210.0, 330.0)
 # the in-plane CATCH at each keyhole: a flat arm cut from the floor beside the slot, a nub on its free end pushes into the slot and sits just behind the peg

@@ -37,7 +37,7 @@ PIN_HOLE_FIXED = 2.0                 # blind holes in the plate's boss and the f
 PIVOT_X1, PIVOT_Y1 = 5.0, 30.6       # the key is thicker round the pin
 LIP_Y0, LIP_Z1 = 33.0, 12.8          # the lip on the inner face's front edge: y 33 to the top, z up to 12.8 (the frame's floor is at 13.0)
 # the switches: housing 6 x 6 x 3.5 plus a 0.8 button (Ø3.5); foam 2 mm between the housing and the bracket
-SW_W, SW_HOUSING, SW_BTN, SW_BTN_D, FOAM = 6.0, 3.5, 0.8, 3.5, 2.0
+SW_W, SW_HOUSING, SW_BTN, SW_BTN_D, FOAM = 6.0, 1.6, 0.8, 3.5, 2.0    # 6 x 6 x 2.4 switches (owner, 2026-11-30)
 SW_Z = 7.2                           # the switches' centre in depth (clear of the cap's peg head at z 10.7)
 S1_Y, S1_GAP = 55.5, -0.05           # negative gap = preload
 S2_Y, S2_GAP = 41.0, 0.22
