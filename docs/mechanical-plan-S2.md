@@ -239,6 +239,15 @@ The owner printed v5 and found: the cap far too tight (four catches); a seam bet
 - **Test pieces first** ([`../cad/s2_test_v6.py`](../cad/s2_test_v6.py)): the top right of the body and the back with the real wheel and switch board; the hinge-hole card.
 Whole-body check: [`../cad/check_s2_v6.py`](../cad/check_s2_v6.py) (every pair clear but the intended preloads; the back plate's slide clear; all parts closed, no supports needed). Assembly pictures: rendered from the model, in the illustrated guide.
 
+## 19 · v7: bought parts where they help, solder first, no foam (2026-12-02)
+The owner tried v6: the foam (or card) squares were tiny and fell off; the key switch's mounting was unclear; the wheel did not stay in; the floor-arm detent had no clear feel. The owner asked for print-only where possible, but accepts common bought parts (a steel ball and a spring are fine) if assembly gets simpler, and asked to SOLDER EVERYTHING FIRST and put the whole set in afterwards, with room and paths for the wires. Claude looked at rotary band switches (RS16 found by the owner: 45 deg per step, right for the scale, but body 10 + bushing 6.5 + shaft 15 mm: far too deep for the 17 mm body; ALPS SRBV/SRBM too large) and chose:
+- **Dial detent: a Ø3 steel ball on a 0.4 x 3 x 6 spring** in a radial bore of the switch board (a teardrop, printed lying), at 340 deg; the bore narrows to Ø2.9 at the bearing so the ball cannot fall out and stands 0.5 into the bearing; a 1.75 filament cross pin holds the spring. The switch board is a complete module on the bench. The wheel's Ø6 stub has four V grooves (0.8 deep). Checked: the ball sits in a groove at the four positions and is pushed back between them; the Gray code unchanged.
+- **The wheel is held by one M2 screw** into its stub from the back, over a printed Ø10 washer. The floor's detent arm is gone. The chamfer wall is cut 1 mm deeper round the wheel (its ridges pass there).
+- **No foam**: the switch board sits hard on three back-plate posts under its pillars; the ridges press the buttons 0.35 mm (the click at about 0.25, the stroke ends at about 0.5 by the owner's measurement). The board is held by two posts instead of foam.
+- **The key: one switch, one stage** (owner agreed; the latch moves to the firmware). The switch sits in a printed holder (legs through, wires soldered) that drops into a cradle on the back plate; the key stops at 0.65 mm at its tip (the switch then pushed 0.4).
+- **Solder first**: the harness (Super Mini, microphone, key switch, the dial module, a GND bundle) is soldered and tested on the bench, then installed; wire lengths in the guide.
+Checks: [`../cad/check_s2_v6.py`](../cad/check_s2_v6.py) updated (all clear but the intended preloads; no supports needed).
+
 ## 12 · Next
 1. ~~The owner prints `s2_cap_shell.stl`~~ done in round 3. Old text: the owner prints **`s2_cap_shell.stl`** (front up, supports from the bed under the detent tongue) and **`s2_cap_PRINT_face_down.stl`** ([`../cad/out/`](../cad/out/)) and tries the cap: does it go on, slide, click, hold, come off?
 2. ~~The owner decides the wheel~~: **P chosen**.

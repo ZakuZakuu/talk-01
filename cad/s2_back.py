@@ -41,7 +41,7 @@ SWEEP_END = 28.6
 LETTERING = (("talk.01", 3.4), ("USB-C MIC", 2.0))
 MIC_RING = (11.0, 8.0, 9.8)              # outer, inner diameter, top (z). The board's front lies on the flange (z 13); a 1.6 mm pcb puts its back at 11.4,
                                          # so 2 mm foam on the ring is pressed about 0.4 mm (a thinner pcb: add a layer of 1 mm foam). Not measured.
-BOARD_PAD = (7.0, 66.0, 15.0, 76.0)       # under the board's middle (x0, y0, x1, y1): a 2 mm foam on it is pressed 0.4 mm
+BOARD_POSTS = ((10.9, 65.0), (10.9, 77.0))   # v7 (no foam): two posts hold the board's back (pcb back face at z 6.0) against its front ribs
 SLIDE_ON = 1.0                         # assembly: the plate is laid on 1 mm low, then pushed up so the top hooks enter their slots
 
 
@@ -56,19 +56,19 @@ def rrect(x0, y0, x1, y1, r, z0, z1):
     return cq.Workplane("XY").workplane(offset=z0).center((x0 + x1) / 2, (y0 + y1) / 2).rect(x1 - x0, y1 - y0).extrude(z1 - z0).edges("|Z").fillet(r)
 
 
-def switch_bracket(y, gap, foam=True):
-    """v6: a channel for a key switch on its mini board: a back wall (the foam lies against it), two side walls, and on each side wall a
-    small lip in front of the mini board's edge (it stops the foam pushing the board, and the switch, onto the key). The mini board slides
-    in from above, between the side walls and behind the lips."""
-    face = K.bracket_face_x(gap, foam)
-    mw, mh, mt = K.MINI_BOARD
-    z1 = T + mh + 0.2
-    xb = face - (K.FOAM if foam else 0.0) - mt             # the mini board's front face
-    b = box(face, y - mw / 2 - 1.2, T - 0.01, face + K.BRACKET_T, y + mw / 2 + 1.2, z1)
+def key_cradle():
+    """v7: the cradle that holds the key switch's holder: a back wall (it takes the key's push), side walls, and small lips in front
+    of the holder's edges. The holder (switch and wires already soldered) is dropped in before the back plate goes on."""
+    hy, hz, ht = K.HOLDER
+    y = K.S1_Y
+    x0 = K.holder_x0()                                    # the holder's front face
+    x1 = x0 + ht                                          # its back face
+    z1 = T + 5.0
+    b = box(x1, y - hy / 2 - 1.2, T - 0.01, x1 + 2.0, y + hy / 2 + 1.2, z1)
     for sgn in (-1, 1):
-        ya = y + sgn * (mw / 2 + 0.15)
-        b = b.union(box(xb - 1.0, min(ya, ya + sgn * 1.0), T - 0.01, face + 0.01, max(ya, ya + sgn * 1.0), z1))      # side wall
-        b = b.union(box(xb - 1.0, min(ya, ya - sgn * 0.6), T - 0.01, xb - 0.1, max(ya, ya - sgn * 0.6), z1))        # the lip in front of the board
+        ya = y + sgn * (hy / 2 + 0.15)
+        b = b.union(box(x0 - 1.0, min(ya, ya + sgn * 1.0), T - 0.01, x1 + 0.01, max(ya, ya + sgn * 1.0), z1))
+        b = b.union(box(x0 - 1.0, min(ya, ya - sgn * 0.6), T - 0.01, x0 - 0.1, max(ya, ya - sgn * 0.6), z1))
     return b
 
 
@@ -105,7 +105,7 @@ def back(sweep_end=SWEEP_END):
     stop_y = (K.STOP_Y[0] + K.STOP_Y[1]) / 2
     stop_x = K.X_IN + K.STOP_TRAVEL * (stop_y - K.PIN[1]) / (K.tip_y() - K.PIN[1])
     s = s.union(box(stop_x, K.STOP_Y[0], T - 0.01, stop_x + 1.2, K.STOP_Y[1], 4.0))     # low: it passes under the upper switch while the plate slides on
-    s = s.union(switch_bracket(K.S1_Y, K.S1_GAP, foam=True)).union(switch_bracket(K.S2_Y, K.S2_GAP, foam=False))
+    s = s.union(key_cradle())                         # v7: one key switch, in a holder
     # the flap stand: the pad, the pocket (the closed flap's outline plus the hinge pocket swept to the stop), the pin's hole, the scoop
     s = s.union(box(S.PAD[0], S.PAD[1], T - 0.01, S.PAD[2], S.PAD[3], S.PAD_Z1))
     s = s.union(box(S.PAD[0], S.PAD_TAIL[0], T - 0.01, S.PAD[2], S.PAD_TAIL[1], S.PAD_TAIL[2]))
@@ -115,10 +115,9 @@ def back(sweep_end=SWEEP_END):
     s = s.cut(S.teardrop_x(S.Y_P, S.Z_P, S.HOLE_PLATE, S.PAD[0] - 0.1, S.X1 + S.GAP + 0.6))      # v6: a teardrop hole (prints round in a standing wall)
     s = s.cut(cq.Workplane("XY").workplane(offset=-0.1).center((S.X0 + S.X1) / 2, 0.0).slot2D(12.0, 2 * (S.Y_FOOT + S.GAP), 0).extrude(S.POCKET_DEPTH + 0.1))
     # spacers under the wheel's two switches: with the owner's 2.4 mm switches the 2 mm foam would not reach the plate (2026-11-30)
-    # v6: three posts under the switch board; a 2 mm foam pad on each presses the board forward (0.4 mm preload)
-    for (a, r) in D6.FOAM_POSTS:
-        px, py = D6.polar(r, a)
-        s = s.union(cyl(px, py, D6.FOAM_SQ / 2, T - 0.01, D6.BOARD_Z[0] - D6.FOAM_T + D6.FOAM_PRELOAD))
+    for a in D6.PILLARS:                                  # v7: no foam: three posts hold the switch board hard, under its pillars
+        px, py = D6.polar(D6.PILLAR_R, a)
+        s = s.union(cyl(px, py, 1.2, T - 0.01, D6.BOARD_Z[0] - 0.05))
     # the microphone's hold-down: a ring standing on the pad, under the round board in its seat; a 2 mm foam ring (or two squares) on top
     # presses the board against the hub's flange. The wires leave through the ring's middle and a notch toward the top.
     mx, my = F.HUB_C
@@ -126,7 +125,8 @@ def back(sweep_end=SWEEP_END):
     s = s.cut(box(mx - 2.0, my, S.PAD_Z1 + 0.5, mx + 2.0, my + MIC_RING[0], MIC_RING[2] + 1))
     # v5: no debug hatch (BOOT and RESET are reached from the front). Two posts press the wheel's switch carrier (and through it the dial
     # plate) onto the tube's seat; a pad under the board carries a 2 mm foam that presses the board forward onto its ribs
-    s = s.union(box(BOARD_PAD[0], BOARD_PAD[1], T - 0.01, BOARD_PAD[2], BOARD_PAD[3], U.BD_Z_PCB[0] - 2.0 + 0.4))
+    for (px, py) in BOARD_POSTS:
+        s = s.union(box(px - 1.0, py - 1.0, T - 0.01, px + 1.0, py + 1.0, U.BD_Z_PCB[0] - 0.05))
     # the lettering
     s = s.cut(G.back_ink(extra=0.1))     # v4: the graphics layer (s2_graphics.py)
     return s

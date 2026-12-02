@@ -141,6 +141,7 @@ def chassis(with_pilots=True):
     # the wheel's tube with its seat, and the bore through the floor
     s = s.union(cyl(WHEEL_CX, WHEEL_CY, TUBE_R, SEAT_Z0, Z_FW + 0.05).intersect(keep))
     s = s.cut(cyl(WHEEL_CX, WHEEL_CY, BORE_R, SEAT_Z1, Z_R + 0.1))
+    s = s.cut(cyl(WHEEL_CX, WHEEL_CY, BORE_R, 10.1, SEAT_Z1 + 0.01).intersect(box(0, 0, 0, 60, 100, 20).cut(prism(0, 20).intersect(inset_prism(-1, 21, WALL)))))   # v7: the wheel's back (ridges down to z 10.25) passes the chamfer wall
     cone = cq.Solid.makeCone(SEAT_R0, SEAT_R1, SEAT_Z1 - SEAT_Z0, cq.Vector(WHEEL_CX, WHEEL_CY, SEAT_Z0), cq.Vector(0, 0, 1))
     s = s.cut(cq.Workplane("XY").add(cone).intersect(inside))
     for (bx, by) in EAR_BOSSES:          # notches in the tube's end for the dial plate's two tabs (they stop it turning)
@@ -168,8 +169,7 @@ def chassis(with_pilots=True):
     # v6: the front plate is PRESSED straight on (no slide, so the wheel can stay): three holes, each with a springy arm on one side
     for (px, py, side) in PRESS_PEGS:
         s = press_hole(s, px, py, side)
-    # v6: the wheel's detent and hold: a springy arm in the floor at the bore's left, its nub in the wheel's groove and pockets
-    s = D6.floor_detent(s, Z_I, Z_R, BORE_R)
+    # v7: no detent arm in the floor (a ball and spring on the switch board give the detents; a screw holds the wheel)
     # the USB-C opening in the top wall (a pentagon: no flat ceiling wider than 6 mm) and a fine step round it on the outside
     zt, zb, hw, ch = USB_ZC - 3.4, USB_ZC + 3.4, 6.5, 3.4
     pts = [(USB_X - hw, zb), (USB_X + hw, zb), (USB_X + hw, zt + ch), (USB_X + hw - ch, zt), (USB_X - hw + ch, zt), (USB_X - hw, zt + ch)]

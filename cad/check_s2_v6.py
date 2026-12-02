@@ -23,20 +23,14 @@ def v(x):
 z0, z1 = U.BD_Z_PCB
 board = box(U.BD_X0, U.BD_Y0, z0, U.BD_X1, U.BD_Y1, z1).union(box(U.USB_X - 4.4, U.BD_Y1 - 7.4, z1, U.USB_X + 4.4, U.BD_Y1 + 1.5, z1 + 3.0))
 board = board.union(box(U.BD_X0 + 0.9, U.BD_Y0 + 0.9, z1, U.BD_X1 - 0.9, U.BD_Y1 - 7.6, z1 + 1.1))
-ksw = None
-for (y, g) in ((K.S1_Y, K.S1_GAP), (K.S2_Y, K.S2_GAP)):
-    a, f = K.switch(y, g)
-    ksw = a.union(f) if ksw is None else ksw.union(a).union(f)
+a, h = K.switch()
+ksw = a.union(h)
 foam = None
-for (a, r) in D6.FOAM_POSTS:
-    px, py = D6.polar(r, a)
-    h = D6.FOAM_SQ / 2
-    f = box(px - h, py - h, D6.BOARD_Z[0] - D6.FOAM_T + D6.FOAM_PRELOAD, px + h, py + h, D6.BOARD_Z[0])
-    foam = f if foam is None else foam.union(f)
+ball, spring = D6.ball_and_spring()
 P = {"body": BD.body(), "plate": U.front_plate(), "back": B.back(), "cap": C.cap(0.0, groove=False), "key": K.key(), "stand": S.flap(),
-     "wheel": D6.wheel(), "swboard": D6.board(), "dialsw": D6.switches(), "foam": foam, "board": board,
+     "wheel": D6.wheel(), "swboard": D6.board(), "dialsw": D6.switches(), "ball": ball, "spring": spring, "board": board,
      "mic": cyl(F.HUB_C[0], F.HUB_C[1], 6.5, 11.4, 13.0), "pipe": cyl(G.LAMP[0], G.LAMP[1], 0.875, U.LAMP_TUBE[1], 16.98), "keysw": ksw}
-expected = {("key", "keysw"): "S1's 0.05 mm preload", ("body", "wheel"): "the detent nub's 0.1 mm preload in a pocket",
+expected = {("key", "keysw"): "the switch's 0.05 mm preload", ("wheel", "ball"): "the ball in its groove (stand-in sphere)",
             ("swboard", "dialsw"): "the legs in their holes"}
 print("== every pair (mm3)")
 for a, b in itertools.combinations(P, 2):
@@ -54,7 +48,7 @@ for dy in (-1.0, 0.0):
     print(f"  {dy}:", {n: v(bb.intersect(P[n])) for n in ("body", "key", "board", "mic", "swboard", "dialsw", "keysw")})
 print("== overhangs in the print orientation (above 0.8 mm)")
 for fn in ("s2_body_PRINT_floor_down.stl", "s2_upper_plate_PRINT_face_down.stl", "s2_back_PRINT_outer_face_down.stl", "s2_wheel_PRINT_front_down.stl",
-           "s2_switch_board_PRINT_flat.stl", "s2_stand_PRINT_outer_face_down.stl", "s2_key_PRINT_back_down.stl"):
+           "s2_switch_board_PRINT_flat.stl", "s2_key_switch_holder_PRINT_flat.stl", "s2_wheel_washer_PRINT_flat.stl", "s2_stand_PRINT_outer_face_down.stl", "s2_key_PRINT_back_down.stl"):
     m = trimesh.load(os.path.join(OUT, fn))
     n, c, a = m.face_normals, m.triangles_center, m.area_faces
     flat = (n[:, 2] < -0.98) & (c[:, 2] > 0.15)

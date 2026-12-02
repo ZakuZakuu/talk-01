@@ -105,6 +105,11 @@ The owner left the order of work to Claude and allowed the firmware to be prepar
 ## After the first full print (owner, 2026-12-02)
 - The owner's switches are the **classic THT 6 x 6 x 4.3** (the seller's drawing). The owner agreed: **one-piece body**; the dial designed for **easy assembly and strength** (Claude's choice: one-piece wheel with cam on a Ø5 push-on stub, switches on a printed switch board); the upper plate pressed on. Details: [`mechanical-plan-S2.md`](mechanical-plan-S2.md) §18.
 
+## Bought parts and assembly (owner, 2026-12-02)
+- Common bought parts are fine (a steel ball, a spring; a ready-made part if it exists) **if assembly gets simpler**; no cutting or gluing small bits. **Solder everything first, then install the whole set**; plan wire paths and room.
+- **The key becomes one stage** (one switch, hold to talk; the latch in the firmware): owner agreed ("可以呀"). This changes the frozen spec's two-stage key.
+- The dial: ball and spring detent, one M2 screw holding the wheel, no foam ([`mechanical-plan-S2.md`](mechanical-plan-S2.md) §19).
+
 ## Proposed by Claude, **not** decided
 
 - Modes on the wheel: **DICT, TALK, OPEN, LOCK**, with the wheel's click as a latch.

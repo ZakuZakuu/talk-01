@@ -39,11 +39,12 @@ LIP_Y0, LIP_Z1 = 33.0, 12.8          # the lip on the inner face's front edge: y
 # the switches: housing 6 x 6 x 3.5 plus a 0.8 button (Ø3.5); foam 2 mm between the housing and the bracket
 SW_W, SW_HOUSING, SW_BTN, SW_BTN_D, FOAM = 6.0, 3.2, 0.9, 3.5, 1.6    # v6: the owner's THT 6 x 6, heights as measured (body 3.2, 4.1 overall); foam 2 mm pressed to 1.6
 MINI_BOARD = (8.6, 6.6, 1.6)         # each switch is soldered on a little printed board (legs through it, bent flat behind): y, z, x
-SW_Z = 5.2                           # v6: the mini board stands on the back plate (z 1.9 to 8.5)
-S1_Y, S1_GAP = 55.5, -0.05           # negative gap = preload
-S2_Y, S2_GAP = 41.0, 0.22
+S1_Y, S1_GAP = 45.0, -0.05           # v7 (owner, 2026-12-02): ONE switch, one stage (hold to talk); negative gap = preload (no rattle)
+S2_Y, S2_GAP = None, None            # v7: no second stage (the latch is done in the firmware)
+HOLDER = (8.6, 8.0, 1.6)             # v7: the switch's printed holder (legs through, wires soldered before it goes in): y, z, x
+SW_Z = 6.0                           # v7: the switch's centre in depth
 ACTUATE = 0.25                       # a tact switch's typical travel to the click
-STOP_TRAVEL = 1.25                   # at the key's tip (v6: S2 sits hard; its stroke is about 0.5, the stop leaves it about 0.4 in)
+STOP_TRAVEL = 0.65                   # v7: at the key's tip; the switch is then pushed 0.4 (it clicks at about 0.25, its stroke ends at about 0.5)
 BRACKET_T = 2.0
 STOP_Y = (58.6, 60.2)
 
@@ -91,16 +92,17 @@ def rotate_pressed(solid, travel_at_tip):
     return solid.rotate((PIN[0], PIN[1], 0), (PIN[0], PIN[1], 1), ang)
 
 
-def switch(y, gap, foam=None):
-    """A dummy tact switch whose button faces the key (-x), with its mini board (and foam for S1) behind it."""
-    if foam is None:
-        foam = (y == S1_Y)
+def switch(y=None, gap=None, foam=None):
+    """v7: a stand-in for the key switch (button toward the key, -x) and its holder behind it."""
+    y = S1_Y if y is None else y
+    gap = S1_GAP if gap is None else gap
     xb = X_IN + gap
     btn = cq.Workplane("YZ").workplane(offset=xb).center(y, SW_Z).circle(SW_BTN_D / 2).extrude(SW_BTN + 0.01)
     house = box(xb + SW_BTN, y - SW_W / 2, SW_Z - SW_W / 2, xb + SW_BTN + SW_HOUSING, y + SW_W / 2, SW_Z + SW_W / 2)
-    xm = xb + SW_BTN + SW_HOUSING
-    back = box(xm, y - MINI_BOARD[0] / 2, SW_Z - MINI_BOARD[1] / 2, bracket_face_x(gap, foam), y + MINI_BOARD[0] / 2, SW_Z + MINI_BOARD[1] / 2)   # the mini board (and the foam)
-    return btn.union(house), back
+    hy, hz, ht = HOLDER
+    x0 = holder_x0()
+    hold = box(x0, y - hy / 2, SW_Z - hz / 2, x0 + ht, y + hy / 2, SW_Z + hz / 2)
+    return btn.union(house), hold
 
 
 def actuation_travel(y, gap):
@@ -127,26 +129,20 @@ def build():
     return k
 
 
+def holder():
+    """v7: the key switch's holder (a little printed board): the switch's legs go through it and are bent flat behind; it drops into its
+    cradle on the back plate, the button toward the key."""
+    import s2_switch as SW
+    hy, hz, ht = HOLDER
+    b = box(-hy / 2, -hz / 2, 0, hy / 2, hz / 2, ht).edges("|Z").fillet(0.8)
+    return b.cut(SW.leg_holes(0, 0, -1, ht + 1, 0.0))
+
+
+def holder_x0():
+    return X_IN + S1_GAP + SW_BTN + SW_HOUSING           # the holder's front face
+
+
 if __name__ == "__main__":
     k = build()
-    bb = k.val().BoundingBox()
-    print("key built: %.1f x %.1f x %.1f mm" % (bb.xlen, bb.ylen, bb.zlen))
-    for n, (y, g) in (("S1", (S1_Y, S1_GAP)), ("S2", (S2_Y, S2_GAP))):
-        print("  %s at y %.1f: clicks at %.2f mm of travel at the key's tip" % (n, y, actuation_travel(y, g)))
-    print("  stop at %.2f mm; S1 foam takes %.2f mm, S2 foam %.2f mm" % (STOP_TRAVEL,
-          STOP_TRAVEL * (S1_Y - PIN[1]) / (tip_y() - PIN[1]) - (S1_GAP + ACTUATE),
-          STOP_TRAVEL * (S2_Y - PIN[1]) / (tip_y() - PIN[1]) - (S2_GAP + ACTUATE)))
-
-
-def mini_board():
-    """v6: the little printed board a key switch is soldered on: 8.6 x 6.6 x 1.6, four leg holes (6.5 x 4.5 apart), printed flat.
-    Push the switch in, bend its legs flat on the back, solder the wires to them; slide the board into its channel on the back plate,
-    the switch's button toward the key (S1 with a 2 mm foam square behind it, S2 without)."""
-    import s2_switch as SW
-    mw, mh, mt = MINI_BOARD
-    b = box(-mw / 2, -mh / 2, 0, mw / 2, mh / 2, mt).edges("|Z").fillet(0.8)
-    return b.cut(SW.leg_holes(0, 0, -1, mt + 1, 0.0))
-
-
-def build_mini():
-    export_stl(mini_board(), os.path.join(OUT, "s2_key_switch_board_PRINT_flat_x2.stl"), 0.02, 0.1)
+    export_stl(holder(), os.path.join(OUT, "s2_key_switch_holder_PRINT_flat.stl"), 0.02, 0.1)
+    print("key and its switch holder built; the switch clicks at %.2f mm at the key's tip, the stop at %.2f" % (actuation_travel(S1_Y, S1_GAP), STOP_TRAVEL))
