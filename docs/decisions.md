@@ -107,7 +107,7 @@ The owner left the order of work to Claude and allowed the firmware to be prepar
 
 ## Bought parts and assembly (owner, 2026-12-02)
 - Common bought parts are fine (a steel ball, a spring; a ready-made part if it exists) **if assembly gets simpler**; no cutting or gluing small bits. **Solder everything first, then install the whole set**; plan wire paths and room.
-- **The key becomes one stage** (one switch, hold to talk; the latch in the firmware): owner agreed ("可以呀"). This changes the frozen spec's two-stage key.
+- **The key becomes one stage for v1** (one switch, hold to talk; the latch in the firmware, e.g. a double press). Owner, 2026-12-02: either is fine and left to Claude; one switch for the first version, a second stage can come back later. This changes the frozen spec's two-stage key. The dial's ball and spring are not reused in the key (its travel, 0.65 mm, is too short for a felt second step).
 - The dial: ball and spring detent, one M2 screw holding the wheel, no foam ([`mechanical-plan-S2.md`](mechanical-plan-S2.md) §19).
 
 ## Proposed by Claude, **not** decided
