@@ -37,13 +37,13 @@ PIN_HOLE_FIXED = 2.0                 # blind holes in the plate's boss and the f
 PIVOT_X1, PIVOT_Y1 = 5.0, 30.6       # the key is thicker round the pin
 LIP_Y0, LIP_Z1 = 33.0, 12.8          # the lip on the inner face's front edge: y 33 to the top, z up to 12.8 (the frame's floor is at 13.0)
 # the switches: housing 6 x 6 x 3.5 plus a 0.8 button (Ø3.5); foam 2 mm between the housing and the bracket
-SW_W, SW_HOUSING, SW_BTN, SW_BTN_D, FOAM = 6.0, 3.5, 0.8, 3.5, 1.6    # v6: the owner's THT 6 x 6 x 4.3 (seller's drawing); foam 2 mm pressed to 1.6
+SW_W, SW_HOUSING, SW_BTN, SW_BTN_D, FOAM = 6.0, 3.2, 0.9, 3.5, 1.6    # v6: the owner's THT 6 x 6, heights as measured (body 3.2, 4.1 overall); foam 2 mm pressed to 1.6
 MINI_BOARD = (8.6, 6.6, 1.6)         # each switch is soldered on a little printed board (legs through it, bent flat behind): y, z, x
 SW_Z = 5.2                           # v6: the mini board stands on the back plate (z 1.9 to 8.5)
 S1_Y, S1_GAP = 55.5, -0.05           # negative gap = preload
 S2_Y, S2_GAP = 41.0, 0.22
 ACTUATE = 0.25                       # a tact switch's typical travel to the click
-STOP_TRAVEL = 1.15                   # at the key's tip (v6: S2 is mounted hard, so the stop comes 0.08 mm after its click)
+STOP_TRAVEL = 1.25                   # at the key's tip (v6: S2 sits hard; its stroke is about 0.5, the stop leaves it about 0.4 in)
 BRACKET_T = 2.0
 STOP_Y = (58.6, 60.2)
 

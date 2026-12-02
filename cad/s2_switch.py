@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: CERN-OHL-P-2.0
-"""A model of the owner's tact switch: the classic through-hole 6 x 6 x 4.3 (the seller's drawing, 2026-12-02).
+"""A model of the owner's tact switch: the classic through-hole 6 x 6 (2026-12-02). HEIGHTS AS THE OWNER MEASURED THEM (the seller's
+drawing is wrong in height for these): body 3.2, 4.1 overall, about 0.5 of stroke to the bottom (4.1 -> 3.6). Plan sizes and legs from the drawing.
 Body 6 x 6 x 3.5, button Ø3.5 to 4.3 overall, four legs 0.7 wide: 6.5 apart across, 4.5 apart along a side, 3.0 below the body
 (the first 1.6 straight, like a pcb's thickness, then a kink that spreads to 7.9 and holds the switch in a 1.6 mm board).
 Local frame: the body's bottom centre at the origin, the button up (+z), the legs' pairs on +x and -x.
@@ -7,7 +8,8 @@ Local frame: the body's bottom centre at the origin, the button up (+z), the leg
 import cadquery as cq
 from s2_lower import box, cyl
 
-BODY, BODY_H, TOTAL_H, BTN_D = 6.0, 3.5, 4.3, 3.5
+BODY, BODY_H, TOTAL_H, BTN_D = 6.0, 3.2, 4.1, 3.5     # measured by the owner
+STROKE = 0.5                             # measured: pressed to the bottom, 4.1 -> 3.6
 LEG_X, LEG_Y, LEG_W, LEG_T, LEG_L, LEG_STRAIGHT = 3.25, 2.25, 0.7, 0.3, 3.0, 1.6
 BUMP_R, BUMP_H = 0.6, 0.5
 TRAVEL, FORCE_N = 0.2, 2.55

@@ -42,9 +42,11 @@ SWITCH_R = 7.0
 SWITCH_ANGLES = {"A": 125.0, "B": 270.0}
 RIDGES = {"A": (-35.0, 60.0), "B": (155.0, 250.0)}
 RIDGE_RAMP = 7.0
-RIDGE_R0, RIDGE_R1, RIDGE_H = 6.2, 7.8, 0.8   # narrow enough to miss the switch top's four bumps
+RIDGE_R0, RIDGE_R1 = 6.2, 7.8           # narrow enough to miss the switch top's four bumps
+PRESS = 0.45                             # how far a ridge pushes a button (the click is at about 0.2 to 0.25; the stroke ends at about 0.5)
 # the switch board
 BOARD_Z = (5.0, 6.6)
+RIDGE_H = WHEEL_Z0 - (BOARD_Z[1] + SW.TOTAL_H - PRESS)   # from the owner's measured switch height (1.0 mm)
 BOARD_R = 10.8
 BEARING_D = 5.4
 PILLARS = {150.0: 10.55, 241.0: 11.3, 299.0: 11.3}     # angle: top z (241 and 299 reach into the tube's notches)
