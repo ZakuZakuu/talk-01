@@ -26,8 +26,8 @@ TAIL = 2.2                           # the tail above the axis on the inner side
 FOOT_R = 4.0                         # the foot's corners
 GAP = 0.3                            # round the flap, in the plate's pocket
 PIN_D = 1.75
-HOLE_FLAP = 2.1                      # a light friction on the pin (small horizontal holes print about 0.3 small)
-HOLE_PLATE = 2.0                     # snug
+HOLE_FLAP = 2.2                      # v6: a light friction on the pin; the holes are teardrops (owner: horizontal round holes print poorly)
+HOLE_PLATE = 2.1                     # snug; a 2 mm drill turned by hand trues either hole
 NAIL = (18.5, 29.5, 1.0, 2.4, 1.0)   # the nail groove in the foot's end face: x0, x1, z0, z1, depth
 THETA = math.radians(25.0)           # the body's lean from the vertical, when standing
 POCKET_DEPTH = T + GAP + 0.2         # 4.1: the floor is a 26 mm bridge when the plate prints face down; 0.2 mm more for its sag
@@ -53,10 +53,18 @@ def flap_raw():
     return prof
 
 
+def teardrop_x(yc, zc, d, x0, x1):
+    """A hole along x with a 45 degree roof (toward +z, the print's up): the round part stays round, the roof needs no bridge."""
+    r = d / 2
+    pts = [(yc + r * math.cos(math.radians(a)), zc + r * math.sin(math.radians(a))) for a in range(-225, 46, 15)]
+    pts.append((yc, zc + r * math.sqrt(2)))
+    return cq.Workplane("YZ").workplane(offset=x0).polyline(pts).close().extrude(x1 - x0)
+
+
 def flap():
     f = flap_raw()
     f = f.cut(box(NAIL[0], Y_FOOT - 0.1, NAIL[2], NAIL[1], Y_FOOT + NAIL[4], NAIL[3]))
-    f = f.cut(cq.Workplane("YZ").workplane(offset=X0 - 1).center(Y_P, Z_P).circle(HOLE_FLAP / 2).extrude(X1 - X0 + 2))
+    f = f.cut(teardrop_x(Y_P, Z_P, HOLE_FLAP, X0 - 1, X1 + 1))
     return f
 
 

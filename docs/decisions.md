@@ -102,6 +102,9 @@ The owner left the order of work to Claude and allowed the firmware to be prepar
 - The owner chose **structure 1: two removable plates** (the control-zone plate and the cap), keeping the two-tone look; asked that printing stays support-free; LOCK still looked crooked (fixed: TALK and LOCK centred under their ticks, mirrored about OPEN).
 - Consequences (Claude's design, the owner may veto): the board turned component side to the FRONT; the lamp is the board's RGB LED (GPIO 48) under a clear-filament light pipe; the back's debug hatch is gone (BOOT and RESET through holes under the upper plate; the pin map on the plate's back); the board is held without screws (top opening, stop wall, ribs, foam from the back plate); the dial plate is held by two posts on the back plate (no M2 x 6 screws).
 
+## After the first full print (owner, 2026-12-02)
+- The owner's switches are the **classic THT 6 x 6 x 4.3** (the seller's drawing). The owner agreed: **one-piece body**; the dial designed for **easy assembly and strength** (Claude's choice: one-piece wheel with cam on a Ø5 push-on stub, switches on a printed switch board); the upper plate pressed on. Details: [`mechanical-plan-S2.md`](mechanical-plan-S2.md) §18.
+
 ## Proposed by Claude, **not** decided
 
 - Modes on the wheel: **DICT, TALK, OPEN, LOCK**, with the wheel's click as a latch.

@@ -28,7 +28,7 @@ BOSS_OD, PILOT_D, PILOT_DEPTH = 5.0, 1.9, 7.0     # M2 self-tapping; the pilot i
 BOSSES = ((4.6, 4.6), (W - 4.6, 4.6), (WALL + 2.3, 22.0), (W - WALL - 2.3, 22.0))   # four, symmetric (2026-11-28; the side pair moved down from y 26 to clear the key's window, y 25 to 60.5);
                                                                                      # side bosses overlap the wall by 0.2 mm (a tangent boss makes a non-manifold edge)
 TABS_X = (15.0, W - 15.0)          # the alignment tabs (moved from x 10: the key's switch bracket passes the end wall at x < 12.5)
-END_NOTCH = (1.5, 12.5, 12.95)     # the end wall is notched at x 1.5 to 12.5, from the back up to the floor (z 13), for the key, its lip and its upper switch
+END_NOTCH = (1.5, 13.6, 12.95)     # the end wall is notched at x 1.5 to 12.5, from the back up to the floor (z 13), for the key, its lip and its upper switch
 HUB_C = C.HOLE_C
 HUB_OD, SEAT_ID, SEAT_BOT = 17.0, 13.6, 9.0       # the microphone seat: the owner's board is Ø13 ± 0.2, pcb 1.6, 2.5 with the microphone (2026-11-30)
 SOUND_D, SOUND_DX = 5.5, -2.8                      # the opening in the hub's flange in front of the board's sound hole: that hole is about 3 mm off the board's centre (-x in the photo's orientation)
@@ -36,6 +36,7 @@ SPOKES = (90.0, 210.0, 330.0)
 # the in-plane CATCH at each keyhole: a flat arm cut from the floor beside the slot, a nub on its free end pushes into the slot and sits just behind the peg
 ARM_W, ARM_CUT = 1.2, 0.8          # arm width (owner picked coupon variant C, 2026-11-27), the cut round it
 ARM_BELOW, ARM_ABOVE = 3.0, 4.0    # the arm runs from 3 mm below the peg's resting point to 4 mm above it (fixed at the top)
+CATCH_COUNT, CATCH_NUB = 2, 0.45    # v6 (2026-12-02): with four catches of 0.6 the cap was too hard to push on and off
 NUB = 0.6                          # how far the nub reaches into the slot: the neck (2.4 in a 2.8 slot) meets 0.4 mm of interference
 NUB_Y0, NUB_Y1 = 0.1, 1.6          # the nub's footprint along the arm from its free end; its top edge stays 0.2 mm below the resting neck
 RAMP_IN, RAMP_HOLD = 0.7, 0.4      # the ramp the peg climbs when the cap is pushed up (gentle, about 49 deg) and the one that holds it against sliding down (steep, about 56 deg): owner 2026-11-27, 'slides down too easily'
@@ -73,8 +74,8 @@ def frame(with_extension=False):
         s = s.cut(cyl(px, py - C.SLIDE, C.ENTRY_D / 2, Z_I - 0.1, Z_R + 0.1))
         s = s.cut(box(px - C.SLOT_W / 2, py - C.SLIDE, Z_I - 0.1, px + C.SLOT_W / 2, py, Z_R + 0.1))
         s = s.cut(cyl(px, py, C.SLOT_W / 2, Z_I - 0.1, Z_R + 0.1))
-    for (px, py) in C.PEGS:                                                      # the catches: a flat arm beside each slot, in the floor plane
-        s = catch(s, px, py)
+    for (px, py) in C.PEGS[:CATCH_COUNT]:                                        # the catches: a flat arm beside the slot, in the floor plane
+        s = catch(s, px, py, nub=CATCH_NUB)                                      # v6: only the two lower pegs, a smaller nub (owner: the cap was far too tight)
     # the round opening Ø34, with a hub in the middle held by three spokes (the floor is a flat profile: free to draw)
     ring = cyl(HUB_C[0], HUB_C[1], C.HOLE_D / 2, Z_I - 0.1, Z_R + 0.1)
     keep = cyl(HUB_C[0], HUB_C[1], HUB_OD / 2, Z_I - 0.2, Z_R + 0.2)

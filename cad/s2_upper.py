@@ -27,6 +27,7 @@ import s2_frame as F
 import s2_cap as C
 import s2_key as K
 import s2_graphics as G
+import s2_dial6 as D6
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
 Z_BACK, Z_FRONT = F.BACK_Z, D
@@ -105,6 +106,31 @@ def plate_catch(s, px, py, side):
     return s.cut(mir(removed)).union(mir(nub))
 
 
+PRESS_PEGS = ((6.5, 57.0, 1), (10.0, 82.0, 1), (43.5, 58.0, -1))     # v6: x, y, the side of the springy arm
+PRESS_NECK_D, PRESS_HEAD_D, PRESS_HOLE_D = 2.4, 3.0, 2.6
+
+
+def press_hole(s, px, py, side):
+    """A hole for a press-on peg: round on one side, the other side a springy arm (in the floor's plane, as the cap's catches) that the
+    peg's head pushes aside by 0.4 mm and that snaps back behind it."""
+    r = PRESS_HOLE_D / 2
+    xa = px + side * r                                   # the arm's inner face
+    s = s.cut(cyl(px, py, r, Z_I - 0.1, Z_R + 0.1)).cut(box(min(px, xa), py - r, Z_I - 0.1, max(px, xa), py + r, Z_R + 0.1))
+    L0, L1 = py - 3.0, py + 3.0                          # the arm: free at the bottom, fixed at the top
+    for (a, b, c, d) in ((xa - side * 0.3, L0, xa, L1),                       # the slit along its inner face
+                         (xa + side * 1.2, L0 - 0.8, xa + side * 2.0, L1),     # the outer cut
+                         (xa - side * 0.3, L0 - 0.8, xa + side * 2.0, L0)):    # under its free end
+        s = s.cut(box(min(a, c), min(b, d), Z_I - 0.1, max(a, c), max(b, d), Z_R + 0.1))
+    return s
+
+
+def press_peg(px, py):
+    neck = cyl(px, py, PRESS_NECK_D / 2, Z_I - 0.01, Z_R + 0.05)
+    hold = cq.Solid.makeCone(PRESS_HEAD_D / 2, PRESS_NECK_D / 2, 0.3, cq.Vector(px, py, Z_I - 0.3), cq.Vector(0, 0, 1))      # 45 deg: it can be pulled off
+    lead = cq.Solid.makeCone(0.9, PRESS_HEAD_D / 2, 0.8, cq.Vector(px, py, Z_I - 1.1), cq.Vector(0, 0, 1))
+    return neck.union(cq.Workplane("XY").add(hold)).union(cq.Workplane("XY").add(lead))
+
+
 def chassis(with_pilots=True):
     shell = prism(Z_BACK, Z_R)
     cavity = inset_prism(Z_BACK - 0.1, Z_FW, WALL).intersect(box(-1, Y0 + END_T, Z_BACK - 1, W + 1, H + 1, Z_FW + 1))
@@ -139,11 +165,11 @@ def chassis(with_pilots=True):
     for (bx, by) in (BOOT_XY, RESET_XY):
         s = s.cut(cyl(bx, by, BUTTON_HOLE_D / 2, Z_I - 0.1, Z_R + 0.1))
     # the front plate's keyholes and catches (the catch arm away from the middle; the right one inward, the wall is too near)
-    for (px, py) in PLATE_PEGS:
-        s = s.cut(keyhole(px, py))
-    s = s.cut(box(40.5, Y0 + END_T - 1.8, 10.5, W - WALL + 0.01, Y0 + END_T + 0.1, Z_FW + 0.01))    # room in the end wall's top for the right peg's head (a 6 mm bridge when printed)
-    for (px, py), side in zip(PLATE_PEGS, (-1, -1, -1)):
-        s = plate_catch(s, px, py, side)
+    # v6: the front plate is PRESSED straight on (no slide, so the wheel can stay): three holes, each with a springy arm on one side
+    for (px, py, side) in PRESS_PEGS:
+        s = press_hole(s, px, py, side)
+    # v6: the wheel's detent and hold: a springy arm in the floor at the bore's left, its nub in the wheel's groove and pockets
+    s = D6.floor_detent(s, Z_I, Z_R, BORE_R)
     # the USB-C opening in the top wall (a pentagon: no flat ceiling wider than 6 mm) and a fine step round it on the outside
     zt, zb, hw, ch = USB_ZC - 3.4, USB_ZC + 3.4, 6.5, 3.4
     pts = [(USB_X - hw, zb), (USB_X + hw, zb), (USB_X + hw, zt + ch), (USB_X + hw - ch, zt), (USB_X - hw + ch, zt), (USB_X - hw, zt + ch)]
@@ -156,9 +182,7 @@ def chassis(with_pilots=True):
     # the back plate's top hooks
     for hx in TOP_HOOKS_X:
         s = s.cut(box(hx - 0.3, H - WALL - 0.1, HOOK_SLOT_Z[0], hx + HOOK_W + 0.3, H - WALL + 1.0, HOOK_SLOT_Z[1]))
-    # the frame's alignment tabs, the wire slot
-    for tx in TABS_X:
-        s = s.cut(box(tx - 1.4, Y0 - 0.1, 5.8, tx + 1.4, Y0 + 3.3, 8.6))
+    # the wire slot (v6: no alignment slots, the frame and the chassis are one part)
     s = s.cut(poly_xz([(18.0, 11.0), (30.0, 11.0), (24.0, 5.0)], Y0 - 0.1, Y0 + END_T + 0.1))
     # the back plate's screw bosses, hanging from the floor
     for (bx, by) in BOSSES_UP:
@@ -184,8 +208,8 @@ def front_plate():
     s = s.cut(G.collar_cut())
     s = s.cut(cyl(LED_XY[0], LED_XY[1], G.LAMP_HOLE / 2, Z_R - 0.1, Z_FRONT + 0.1))
     s = s.cut(G.face_ink(extra=0.1))
-    for (px, py) in PLATE_PEGS:
-        s = s.union(C.peg(px, py))
+    for (px, py, side) in PRESS_PEGS:
+        s = s.union(press_peg(px, py))
     # the pin map on the back face (read from behind once the plate is off), 0.3 mm deep, mirrored
     y = 84.0
     for line in PIN_MAP:
