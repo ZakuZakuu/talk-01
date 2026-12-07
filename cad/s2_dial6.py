@@ -30,14 +30,19 @@ WHEEL_Z0, WHEEL_Z1 = 11.2, 19.0          # the back face (the cam's face) and th
 WHEEL_FILLET = 1.0
 KNURL_Z0 = 15.0                          # the knurl only where it shows (the part in the floor is smooth, for the detent)
 GROOVES, GROOVE_R = 40, 0.45
-STUB_D, STUB_Z0 = 6.0, 4.9            # v7: Ø6, ends 0.1 below the switch board's back (the screw's washer rests on it, not on the board)
-STUB_NOTCH = 0.8                      # v7: four V grooves along the stub (the ball detent), 0.8 deep
+STUB_D, STUB_Z0 = 6.0, 5.6            # v7: Ø6, ends 0.1 below the switch board's back (the screw's washer rests on it, not on the board)
+STUB_NOTCH = 0.9                      # v8: four 90 deg V grooves along the stub, 0.9 deep (1.8 wide): the ball seats on their flanks (centre r 4.22), 0.28 in from r 4.5
 SCREW_PILOT = (1.7, 8.0)              # v7: an M2 self-tapping screw from the back, with a printed washer (s2_wheel_washer), holds the wheel
 BALL_D, BALL_Z, BALL_ANGLE = 3.0, 8.0, 340.0   # v7: a Ø3 steel ball on a spring in a radial bore of the switch board, to the stub's lower right (clear of the chamfer wall and of switch B)
 BALL_BORE_D, BALL_BORE_END = 3.25, 10.0       # the bore (a teardrop, printed lying) runs from the bearing out to r 10 (spring 0.4 x 3 x 6)
-NOSE = (3.0, 12.4, 2.3, 10.0)                  # the boss that carries the bore: r0, r1, half width, top z (under the ridges' path, 0.25 clear)
-BALL_LIP = (2.9, 0.4)                          # the bore's inner end narrows to Ø2.9 over 0.4 mm: the ball cannot fall out, it stands 0.5 into the bearing
+NOSE = (3.0, 12.2, 2.3, 10.0)                  # the boss that carries the bore: r0, r1, half width, top z (under the ridges' path, 0.25 clear)
 SPRING_PIN = (11.0, 1.85)                      # a 1.75 filament pin, pushed in from above across the bore at r 11, holds the spring (the bore is open at its outer end)
+# v8 (owner, 2026-12-07: the ball jammed in its round bore, printed lying, and the wheel pressed the switches even off the ridges):
+CHANNEL_W, CHANNEL_Z = 3.4, (6.4, 9.6)          # the ball's bore is now a square channel: walls print true in width, its roof bridges 3.4 mm
+LIP_W, LIP_R = 2.8, 3.6                         # at the bearing it narrows to a 2.8 slot (to r 3.6): the ball cannot pass (centre at least r 4.14, 0.08 short of its seat)
+THRUST = (4.1, 10.8)                            # v8: a shoulder round the stub on the wheel's back (r up to 4.1, down to z 10.8): it rests on a shim on the board's collar,
+SHIMS = (0.4, 0.6, 0.8, 1.0, 1.2)               # so the wheel's height is set by the board, not by the body; 0.8 is nominal; thinner = the ridges press harder
+SHIM_R = (3.25, 4.1)
 # the detent and the hold: a groove round the wheel and four pockets, both at the floor's height
 DET_Z = (13.4, 14.2)
 GROOVE_DEPTH = 0.2                       # the nub rides here between the modes (holds the wheel in)
@@ -48,7 +53,9 @@ NUB_ANGLE = 180.0                        # the nub is on the wheel's left; pocke
 SWITCH_R = 7.0
 SWITCH_ANGLES = {"A": 125.0, "B": 270.0}
 RIDGES = {"A": (-35.0, 60.0), "B": (155.0, 250.0)}
-RIDGE_RAMP = 7.0
+RIDGE_RAMP = 12.0                        # v8 (owner, 2026-12-07: the 7 deg stairs knocked the loose switches over): a long smooth ramp, 12 deg each side of
+                                         # the ridge's end (24 deg, about 2.9 mm at r 7 for 0.85 mm of rise: about 16 deg of slope)
+FENCE = (0.15, 1.0, 2.2)                 # v8: low walls on the board at each switch's two leading/trailing sides: gap, thickness, height
 RIDGE_R0, RIDGE_R1 = 6.2, 7.8           # narrow enough to miss the switch top's four bumps
 PRESS = 0.35                             # v7 (no foam): how far a ridge pushes a button: in the middle between the click (about 0.25) and the end of the stroke (about 0.5)
 # the switch board
@@ -83,13 +90,15 @@ def wheel():
     # the ridges on the back face, with stair ramps at their ends
     zb = WHEEL_Z0
     steps = 4
+    steps = 16
     for k, (a0, a1) in RIDGES.items():
         w = w.union(sector(RIDGE_R0, RIDGE_R1, a0 + RIDGE_RAMP, a1 - RIDGE_RAMP, zb - RIDGE_H, zb + 0.01))
+        da = 2 * RIDGE_RAMP / steps                      # v8: the ramp runs from a0 - RAMP (height 0) to a0 + RAMP (full), in fine steps
         for i in range(steps):
             h = RIDGE_H * (i + 1) / (steps + 1)
-            da = RIDGE_RAMP * (steps - i) / steps
-            w = w.union(sector(RIDGE_R0, RIDGE_R1, a0 + RIDGE_RAMP - da, a0 + RIDGE_RAMP, zb - h, zb + 0.01))
-            w = w.union(sector(RIDGE_R0, RIDGE_R1, a1 - RIDGE_RAMP, a1 - RIDGE_RAMP + da, zb - h, zb + 0.01))
+            w = w.union(sector(RIDGE_R0, RIDGE_R1, a0 - RIDGE_RAMP + i * da, a0 + RIDGE_RAMP, zb - h, zb + 0.01, 6))
+            w = w.union(sector(RIDGE_R0, RIDGE_R1, a1 - RIDGE_RAMP, a1 + RIDGE_RAMP - i * da, zb - h, zb + 0.01, 6))
+    w = w.union(cyl(CX, CY, THRUST[0], THRUST[1], zb + 0.01))           # v8: the thrust shoulder
     stub = cyl(CX, CY, STUB_D / 2, STUB_Z0, zb + 0.01).faces("<Z").edges().chamfer(0.6)
     for k in range(4):                    # v7: the ball's four detent grooves, V-shaped (90 deg), along the stub, at 0 - 45 k in the wheel's frame
         a = BALL_ANGLE - 45.0 * k
@@ -117,14 +126,17 @@ def board():
     nose = box(r0, -hw, z1 - 0.01, r1, hw, ztop).rotate((0, 0, 0), (0, 0, 1), BALL_ANGLE).translate((CX, CY, 0))
     b = b.union(nose).union(cyl(CX, CY, BEARING_D / 2 + 0.6, z1 - 0.01, ztop))     # and a collar round the bearing (inside the switches)
     b = b.cut(cyl(CX, CY, BEARING_D / 2, z0 - 1, ztop + 1))
-    def tear(d, x0, x1):
-        r = d / 2
-        pts = [(r * math.cos(math.radians(t)), BALL_Z + r * math.sin(math.radians(t))) for t in range(-225, 46, 15)] + [(0.0, BALL_Z + r * math.sqrt(2))]
-        return cq.Workplane("YZ").workplane(offset=x0).polyline(pts).close().extrude(x1 - x0)
-    rl = BEARING_D / 2 + BALL_LIP[1]
-    cut = tear(BALL_LIP[0], BEARING_D / 2 - 0.5, rl + 0.01).union(tear(BALL_BORE_D, rl, r1 + 1.0))     # the lip, then the bore, open at the outer end
+    z0c, z1c = CHANNEL_Z                   # v8: a square channel (true width), open at its outer end, a 2.8 slot at the bearing
+    cut = box(LIP_R, -CHANNEL_W / 2, z0c, r1 + 1.0, CHANNEL_W / 2, z1c).union(box(BEARING_D / 2 - 0.5, -LIP_W / 2, z0c, LIP_R + 0.01, LIP_W / 2, z1c))
     cut = cut.union(cyl(SPRING_PIN[0], 0.0, SPRING_PIN[1] / 2, z0 - 1, ztop + 1))                      # the spring's cross pin
     b = b.cut(cut.rotate((0, 0, 0), (0, 0, 1), BALL_ANGLE).translate((CX, CY, 0)))
+    g, t, fh = FENCE                       # v8: the fences take the sideways push of the ridges, so the switches cannot tip out of their holes
+    for k, a in SWITCH_ANGLES.items():
+        sx, sy = polar(SWITCH_R, a)
+        for sg in (-1, 1):
+            x0 = sg * (SW.BODY / 2 + g)
+            f = box(min(x0, x0 + sg * t), -SW.BODY / 2 + 0.5, z1 - 0.01, max(x0, x0 + sg * t), SW.BODY / 2 - 0.5, z1 + fh)
+            b = b.union(f.rotate((0, 0, 0), (0, 0, 1), a + 90.0).translate((sx, sy, 0)))
     for k, a in SWITCH_ANGLES.items():
         sx, sy = polar(SWITCH_R, a)
         b = b.cut(SW.leg_holes(sx, sy, z0 - 1, z1 + 1, a + 90.0))
@@ -142,13 +154,19 @@ def switches():
 
 def washer():
     """v7: the printed washer under the wheel's retaining screw (Ø10, larger than the bearing)."""
-    return cyl(0, 0, 5.0, 0, 1.2).cut(cyl(0, 0, 1.25, -1, 2))
+    w = cyl(0, 0, 5.0, 0, 1.2).cut(cyl(0, 0, 1.25, -1, 2))
+    cone = cq.Solid.makeCone(2.1, 1.0, 1.1, cq.Vector(0, 0, -0.01), cq.Vector(0, 0, 1))      # v8: countersunk for the M2 flat head (it bears on the board's back)
+    return w.cut(cq.Workplane("XY").add(cone))
+
+
+def shim(t):
+    """v8: a thin ring between the wheel's thrust shoulder and the board's collar; its thickness sets how hard the ridges press."""
+    return cyl(0, 0, SHIM_R[1], 0, t).cut(cyl(0, 0, SHIM_R[0], -1, t + 1))
 
 
 def ball_and_spring():
     """Stand-ins: the ball sitting in a groove, and the spring behind it in the bore."""
-    rl = BEARING_D / 2 + BALL_LIP[1]
-    rc = rl + math.sqrt((BALL_D / 2) ** 2 - (BALL_LIP[0] / 2) ** 2)        # the ball seated on the lip
+    rc = (STUB_D / 2 - STUB_NOTCH) + (BALL_D / 2) * math.sqrt(2)       # v8: the ball seated in a groove (4.02); its back at 5.52
     bx, by = polar(rc, BALL_ANGLE)
     ball = cq.Workplane("XY").add(cq.Solid.makeSphere(BALL_D / 2, cq.Vector(bx, by, BALL_Z)))
     spr = cq.Workplane("YZ").workplane(offset=rc + BALL_D / 2 - 0.2).center(0, BALL_Z).circle(1.4).circle(1.0).extrude(SPRING_PIN[0] - SPRING_PIN[1] / 2 - rc - BALL_D / 2 + 0.2)
@@ -180,6 +198,8 @@ def build():
     bb = bd.val().BoundingBox()
     export_stl(bd.translate((-bb.xmin, -bb.ymin, -bb.zmin)), os.path.join(OUT, "s2_switch_board_PRINT_flat.stl"), 0.02, 0.1)
     export_stl(washer(), os.path.join(OUT, "s2_wheel_washer_PRINT_flat.stl"), 0.02, 0.1)
+    for t in SHIMS:
+        export_stl(shim(t), os.path.join(OUT, "s2_wheel_shim_%.1fmm_PRINT_flat.stl" % t), 0.02, 0.1)
     return wh, bd
 
 

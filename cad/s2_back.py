@@ -117,7 +117,7 @@ def back(sweep_end=SWEEP_END):
     # spacers under the wheel's two switches: with the owner's 2.4 mm switches the 2 mm foam would not reach the plate (2026-11-30)
     for a in D6.PILLARS:                                  # v7: no foam: three posts hold the switch board hard, under its pillars
         px, py = D6.polar(D6.PILLAR_R, a)
-        s = s.union(cyl(px, py, 1.2, T - 0.01, D6.BOARD_Z[0] - 0.05))
+        s = s.union(cyl(px, py, 1.2, T - 0.01, D6.BOARD_Z[0] - 0.3))     # v8: 0.3 short: the board hangs on the wheel's screw now; these only catch it
     # the microphone's hold-down: a ring standing on the pad, under the round board in its seat; a 2 mm foam ring (or two squares) on top
     # presses the board against the hub's flange. The wires leave through the ring's middle and a notch toward the top.
     mx, my = F.HUB_C

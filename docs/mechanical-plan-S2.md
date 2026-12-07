@@ -248,6 +248,20 @@ The owner tried v6: the foam (or card) squares were tiny and fell off; the key s
 - **Solder first**: the harness (Super Mini, microphone, key switch, the dial module, a GND bundle) is soldered and tested on the bench, then installed; wire lengths in the guide.
 Checks: [`../cad/check_s2_v6.py`](../cad/check_s2_v6.py) updated (all clear but the intended preloads; no supports needed).
 
+## 20 · v8 dial: tolerant to print errors (2026-12-07)
+The owner's first v7 dial test: (1) turning the wheel knocked the two switches out of their holes (the 7 deg stair ramps pushed sideways on loose switches);
+(2) the wheel pressed the switches even where there is no ridge and jammed once the back was on; (3) the ball could not move in its round bore (printed lying,
+it came out small) and did not reach the stub; (4) it was not clear what holds the switch board.
+The cause of (2): **the wheel had no axial stop of its own**; it rested on the switch buttons, so a short stub, the screw or a finger pushed it onto them.
+v8 ([`../cad/s2_dial6.py`](../cad/s2_dial6.py)):
+- the wheel has a thrust shoulder that sits on a **printed shim** on the board's collar; the M2 screw (washer on the board's back, countersunk) clamps
+  wheel + shim + board into one module. The board now hangs on the wheel (its pillars in the tube's notches stop it turning); the back plate's posts are 0.3 short, a catch only.
+  Five shims (0.4 to 1.2) set how hard the ridges press: the 0.25 mm window between click and bottom cannot be hit by print accuracy alone, so it is tuned by the owner.
+- long smooth ramps (24 deg) on the ridges; low fences on the board at each switch's sides; the legs must be bent over even in a test.
+- the ball runs in a **square channel** (3.4 wide, true in print; roof bridged) narrowing to a 2.8 slot at the bearing; the stub's V grooves 0.9 deep;
+  the ball seats on their flanks and is pushed back 0.28 between detents; spring 4.35 long seated (6 free).
+Checks: all clear; Gray code unchanged; nothing printed yet.
+
 ## 12 · Next
 1. ~~The owner prints `s2_cap_shell.stl`~~ done in round 3. Old text: the owner prints **`s2_cap_shell.stl`** (front up, supports from the bed under the detent tongue) and **`s2_cap_PRINT_face_down.stl`** ([`../cad/out/`](../cad/out/)) and tries the cap: does it go on, slide, click, hold, come off?
 2. ~~The owner decides the wheel~~: **P chosen**.

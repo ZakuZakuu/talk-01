@@ -29,9 +29,10 @@ foam = None
 ball, spring = D6.ball_and_spring()
 P = {"body": BD.body(), "plate": U.front_plate(), "back": B.back(), "cap": C.cap(0.0, groove=False), "key": K.key(), "stand": S.flap(),
      "wheel": D6.wheel(), "swboard": D6.board(), "dialsw": D6.switches(), "ball": ball, "spring": spring, "board": board,
-     "mic": cyl(F.HUB_C[0], F.HUB_C[1], 6.5, 11.4, 13.0), "pipe": cyl(G.LAMP[0], G.LAMP[1], 0.875, U.LAMP_TUBE[1], 16.98), "keysw": ksw}
+     "mic": cyl(F.HUB_C[0], F.HUB_C[1], 6.5, 11.4, 13.0), "pipe": cyl(G.LAMP[0], G.LAMP[1], 0.875, U.LAMP_TUBE[1], 16.98), "keysw": ksw,
+     "shim": D6.shim(0.8).translate((D6.CX, D6.CY, 10.0)), "washer": D6.washer().rotate((0, 0, 0), (1, 0, 0), 180).translate((D6.CX, D6.CY, D6.BOARD_Z[0]))}
 expected = {("key", "keysw"): "the switch's 0.05 mm preload", ("wheel", "ball"): "the ball in its groove (stand-in sphere)",
-            ("swboard", "dialsw"): "the legs in their holes"}
+            ("swboard", "dialsw"): "the legs in their holes", ("wheel", "shim"): "touching", ("swboard", "shim"): "touching", ("swboard", "washer"): "touching"}
 print("== every pair (mm3)")
 for a, b in itertools.combinations(P, 2):
     x = v(P[a].intersect(P[b]))
@@ -48,7 +49,7 @@ for dy in (-1.0, 0.0):
     print(f"  {dy}:", {n: v(bb.intersect(P[n])) for n in ("body", "key", "board", "mic", "swboard", "dialsw", "keysw")})
 print("== overhangs in the print orientation (above 0.8 mm)")
 for fn in ("s2_body_PRINT_floor_down.stl", "s2_upper_plate_PRINT_face_down.stl", "s2_back_PRINT_outer_face_down.stl", "s2_wheel_PRINT_front_down.stl",
-           "s2_switch_board_PRINT_flat.stl", "s2_key_switch_holder_PRINT_flat.stl", "s2_wheel_washer_PRINT_flat.stl", "s2_stand_PRINT_outer_face_down.stl", "s2_key_PRINT_back_down.stl"):
+           "s2_switch_board_PRINT_flat.stl", "s2_key_switch_holder_PRINT_flat.stl", "s2_wheel_washer_PRINT_flat.stl", "s2_wheel_shim_0.4mm_PRINT_flat.stl", "s2_stand_PRINT_outer_face_down.stl", "s2_key_PRINT_back_down.stl"):
     m = trimesh.load(os.path.join(OUT, fn))
     n, c, a = m.face_normals, m.triangles_center, m.area_faces
     flat = (n[:, 2] < -0.98) & (c[:, 2] > 0.15)
